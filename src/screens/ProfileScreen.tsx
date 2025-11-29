@@ -66,18 +66,11 @@ const ProfileScreen = ({ navigation }: any) => {
                         />
                         <Divider />
                         <List.Item
-                            title="Pengaturan Akun"
-                            description="Ubah profil dan kategori"
-                            left={props => <List.Icon {...props} icon="account-cog-outline" color={theme.colors.primary} />}
-                            right={props => <List.Icon {...props} icon="chevron-right" />}
-                            onPress={() => navigation.navigate('Settings')}
-                        />
-                        <Divider />
-                        <List.Item
                             title="Bantuan"
                             description="Pusat bantuan dan FAQ"
                             left={props => <List.Icon {...props} icon="help-circle-outline" color={theme.colors.primary} />}
                             right={props => <List.Icon {...props} icon="chevron-right" />}
+                            onPress={() => navigation.navigate('Help')}
                         />
                     </View>
                 </Surface>

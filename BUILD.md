@@ -21,7 +21,144 @@ npm install
 
 ### 2. Konfigurasi Backend URL
 
-Sebelum build, pastikan URL backend OCR sudah dikonfigurasi dengan benar di file konfigurasi aplikasi. Cari dan update `OCR_BACKEND_URL` sesuai dengan server deployment Anda.
+#### Jika Backend Dideploy di Server
+
+Ketika backend OCR sudah dideploy di server (bukan localhost), Anda perlu mengkonfigurasi beberapa hal:
+
+##### A. Update app.json dengan Environment Variables
+
+Tambahkan konfigurasi backend URL di `app.json`:
+
+```json
+{
+  "expo": {
+    "extra": {
+      "ocrBackendUrl": "https://your-server.com:5000",
+      "eas": {
+        "projectId": "your-project-id"
+      }
+    }
+  }
+}
+```
+
+##### B. Akses di Aplikasi
+
+Backend URL bisa diakses melalui Settings Screen di aplikasi. User bisa mengubah URL backend melalui:
+- **Menu Settings** → **OCR Backend URL**
+- Masukkan URL server: `https://your-server.com:5000` atau `http://your-server-ip:5000`
+
+##### C. Konfigurasi Server Backend
+
+Pastikan server backend sudah dikonfigurasi dengan benar:
+
+**1. CORS (Cross-Origin Resource Sharing)**
+
+Backend Flask harus mengizinkan request dari aplikasi mobile:
+
+```python
+from flask import Flask
+from flask_cors import CORS
+
+app = Flask(__name__)
+CORS(app, resources={r"/*": {"origins": "*"}})  # Untuk production, batasi origins
+```
+
+**2. HTTPS (Recommended untuk Production)**
+
+Gunakan HTTPS untuk keamanan:
+- Setup SSL certificate (Let's Encrypt gratis)
+- Atau gunakan reverse proxy seperti Nginx/Apache dengan SSL
+- Update URL di app menjadi `https://your-domain.com`
+
+**3. Firewall & Port**
+
+Pastikan port backend (default: 5000) terbuka:
+```bash
+# Contoh untuk Ubuntu/Debian
+sudo ufw allow 5000/tcp
+```
+
+**4. Domain/IP Publik**
+
+Backend harus accessible dari internet:
+- Gunakan domain (recommended): `https://api.keuangan-pintar.com`
+- Atau IP publik: `http://123.45.67.89:5000`
+- Jangan gunakan `localhost` atau `127.0.0.1` untuk production
+
+##### D. Testing Koneksi
+
+Setelah deploy, test koneksi backend:
+
+```bash
+# Test dari terminal
+curl -X POST https://your-server.com:5000/ocr \
+  -F "image=@test-receipt.jpg"
+
+# Atau gunakan browser
+# Buka: https://your-server.com:5000/health (jika ada health endpoint)
+```
+
+##### E. Environment-Specific Configuration
+
+Untuk berbagai environment (dev, staging, production):
+
+**app.json:**
+```json
+{
+  "expo": {
+    "extra": {
+      "ocrBackendUrl": {
+        "development": "http://192.168.1.100:5000",
+        "staging": "https://staging-api.keuangan-pintar.com",
+        "production": "https://api.keuangan-pintar.com"
+      }
+    }
+  }
+}
+```
+
+**Akses di code:**
+```typescript
+import Constants from 'expo-constants';
+
+const env = __DEV__ ? 'development' : 'production';
+const backendUrl = Constants.expoConfig?.extra?.ocrBackendUrl?.[env];
+```
+
+##### F. Checklist Deploy Backend
+
+Sebelum build aplikasi dengan backend production:
+
+- [ ] Backend sudah dideploy dan running di server
+- [ ] Port backend accessible dari internet
+- [ ] CORS dikonfigurasi dengan benar
+- [ ] HTTPS diaktifkan (recommended)
+- [ ] Test endpoint `/ocr` berfungsi
+- [ ] Firewall/security group mengizinkan traffic
+- [ ] Domain/IP publik sudah dicatat
+- [ ] Update URL di Settings aplikasi atau `app.json`
+
+##### G. Contoh URL Backend
+
+**Development (Local Network):**
+```
+http://192.168.1.100:5000
+http://10.0.0.5:5000
+```
+
+**Production (Server):**
+```
+https://api.keuangan-pintar.com
+https://ocr.keuangan-pintar.com
+http://123.45.67.89:5000
+```
+
+**⚠️ Catatan Penting:**
+- Jangan hardcode URL backend di source code
+- Gunakan Settings screen untuk konfigurasi user
+- Atau gunakan environment variables di `app.json`
+- Untuk production, selalu gunakan HTTPS
 
 ## 🏃 Development Mode
 

@@ -10,6 +10,8 @@ import DashboardScreen from '../screens/DashboardScreen';
 import AddTransactionScreen from '../screens/AddTransactionScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 import SettingsScreen from '../screens/SettingsScreen';
+import AllTransactionsScreen from '../screens/AllTransactionsScreen';
+import HelpScreen from '../screens/HelpScreen';
 import { theme } from '../constants/theme';
 
 const Stack = createStackNavigator();
@@ -58,14 +60,20 @@ const AppNavigator = () => {
         try {
             const { AIService } = require('../services/ai');
             const AsyncStorage = require('@react-native-async-storage/async-storage').default;
+            const Constants = require('expo-constants').default;
+
             const apiKey = await AsyncStorage.getItem('openai_api_key');
             const ocrUrl = await AsyncStorage.getItem('ocr_backend_url');
 
             if (apiKey) {
                 AIService.initialize(apiKey);
             }
-            if (ocrUrl) {
-                AIService.setOCRBackend(ocrUrl);
+
+            // Use stored URL or default from app.json
+            const backendUrl = ocrUrl || Constants.expoConfig?.extra?.ocrBackendUrl;
+            if (backendUrl) {
+                AIService.setOCRBackend(backendUrl);
+                console.log('OCR Backend initialized:', backendUrl);
             }
         } catch (error) {
             console.error('Error initializing AI Service:', error);
@@ -82,6 +90,8 @@ const AppNavigator = () => {
                 <Stack.Screen name="Login" component={LoginScreen} />
                 <Stack.Screen name="Main" component={MainTab} />
                 <Stack.Screen name="Settings" component={SettingsScreen} />
+                <Stack.Screen name="AllTransactions" component={AllTransactionsScreen} />
+                <Stack.Screen name="Help" component={HelpScreen} />
             </Stack.Navigator>
         </NavigationContainer>
     );

@@ -4,11 +4,11 @@
     "slug": "Mobile-Keuangan-Pintar",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/smartkeuangan.png",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "splash": {
-      "image": "./assets/splash-icon.png",
+      "image": "./assets/smartkeuangan.png",
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },
@@ -17,16 +17,18 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
+        "foregroundImage": "./assets/smartkeuangan.png",
         "backgroundColor": "#ffffff"
       },
       "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.rakha261.MobileKeuanganPintar"
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
     "extra": {
+      "ocrBackendUrl": "http://202.10.42.37",
       "eas": {
         "projectId": "9d603295-6d6d-4543-aaa4-92a82b7058c9"
       }

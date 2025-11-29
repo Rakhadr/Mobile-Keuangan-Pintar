@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { View, ScrollView, StyleSheet, Dimensions, RefreshControl } from 'react-native';
+import { View, ScrollView, StyleSheet, Dimensions, RefreshControl, TouchableOpacity } from 'react-native';
 import { Title, Card, Paragraph, FAB, Text, Surface, Avatar } from 'react-native-paper';
 import { PieChart } from 'react-native-chart-kit';
 import { StorageService } from '../services/storage';
@@ -145,7 +145,9 @@ const DashboardScreen = ({ navigation }: any) => {
                 <View style={styles.recentTransactions}>
                     <View style={styles.sectionHeader}>
                         <Title style={styles.sectionTitle}>Transaksi Terakhir</Title>
-                        <Text style={styles.seeAll}>Lihat Semua</Text>
+                        <TouchableOpacity onPress={() => navigation.navigate('AllTransactions')}>
+                            <Text style={styles.seeAll}>Lihat Semua</Text>
+                        </TouchableOpacity>
                     </View>
 
                     {transactions.slice(0, 5).map((t, index) => (

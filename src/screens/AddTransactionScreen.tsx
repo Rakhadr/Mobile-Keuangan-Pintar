@@ -15,7 +15,11 @@ const AddTransactionScreen = ({ navigation }: any) => {
 
     const handleScanComplete = (data: any) => {
         if (data.item) setItem(data.item);
-        if (data.amount) setAmount(data.amount.toString());
+        if (data.amount) {
+            // Format amount with thousand separator
+            const formatted = data.amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+            setAmount(formatted);
+        }
         if (data.type) setType(data.type);
         if (data.note) setNote(data.note);
     };
@@ -26,13 +30,16 @@ const AddTransactionScreen = ({ navigation }: any) => {
         const user = await StorageService.getUser();
         if (!user) return;
 
+        // Remove dots from formatted amount before parsing
+        const numericAmount = amount.replace(/\./g, '');
+
         const transaction: Transaction = {
             email: user.email,
             tanggal: new Date().toISOString().split('T')[0],
             kategori_pengguna: user.kategori_pengguna,
             jenis: type,
             item: item,
-            jumlah: parseFloat(amount),
+            jumlah: parseFloat(numericAmount),
             catatan: note,
         };
 
@@ -83,19 +90,85 @@ const AddTransactionScreen = ({ navigation }: any) => {
                         outlineColor="#eee"
                         activeOutlineColor={theme.colors.primary}
                         placeholder="Contoh: Makan Siang"
+                        right={
+                            item ? (
+                                <TextInput.Icon
+                                    icon="close-circle"
+                                    onPress={() => setItem('')}
+                                />
+                            ) : null
+                        }
                     />
 
                     <TextInput
                         label="Jumlah (Rp)"
                         value={amount}
-                        onChangeText={setAmount}
+                        onChangeText={(text) => {
+                            // Remove all non-numeric characters except dots
+                            const numericValue = text.replace(/[^0-9]/g, '');
+                            // Format with thousand separator
+                            const formatted = numericValue.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+                            setAmount(formatted);
+                        }}
                         keyboardType="numeric"
                         style={styles.input}
                         mode="outlined"
                         outlineColor="#eee"
                         activeOutlineColor={theme.colors.primary}
                         left={<TextInput.Affix text="Rp" />}
+                        placeholder="0"
                     />
+
+                    {/* Quick Amount Buttons */}
+                    <View style={styles.quickAmountContainer}>
+                        <Text style={styles.quickAmountLabel}>Saran Cepat:</Text>
+                        <View style={styles.quickAmountButtons}>
+                            <TouchableOpacity
+                                style={styles.quickAmountButton}
+                                onPress={() => {
+                                    const currentValue = parseInt(amount.replace(/\./g, '') || '0');
+                                    const newValue = currentValue + 1000;
+                                    const formatted = newValue.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+                                    setAmount(formatted);
+                                }}
+                            >
+                                <Text style={styles.quickAmountText}>+1.000</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                                style={styles.quickAmountButton}
+                                onPress={() => {
+                                    const currentValue = parseInt(amount.replace(/\./g, '') || '0');
+                                    const newValue = currentValue + 10000;
+                                    const formatted = newValue.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+                                    setAmount(formatted);
+                                }}
+                            >
+                                <Text style={styles.quickAmountText}>+10.000</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                                style={styles.quickAmountButton}
+                                onPress={() => {
+                                    const currentValue = parseInt(amount.replace(/\./g, '') || '0');
+                                    const newValue = currentValue + 100000;
+                                    const formatted = newValue.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+                                    setAmount(formatted);
+                                }}
+                            >
+                                <Text style={styles.quickAmountText}>+100.000</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                                style={styles.quickAmountButton}
+                                onPress={() => {
+                                    const currentValue = parseInt(amount.replace(/\./g, '') || '0');
+                                    const newValue = currentValue + 1000000;
+                                    const formatted = newValue.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+                                    setAmount(formatted);
+                                }}
+                            >
+                                <Text style={styles.quickAmountText}>+1.000.000</Text>
+                            </TouchableOpacity>
+                        </View>
+                    </View>
 
                     <Text style={styles.label}>Jenis Transaksi</Text>
                     <View style={styles.typeContainer}>
@@ -112,8 +185,17 @@ const AddTransactionScreen = ({ navigation }: any) => {
                         mode="outlined"
                         outlineColor="#eee"
                         activeOutlineColor={theme.colors.primary}
+                        placeholder="Belum ada catatan"
                         multiline
                         numberOfLines={3}
+                        right={
+                            note ? (
+                                <TextInput.Icon
+                                    icon="close-circle"
+                                    onPress={() => setNote('')}
+                                />
+                            ) : null
+                        }
                     />
 
                     <Button
@@ -136,7 +218,9 @@ const styles = StyleSheet.create({
         backgroundColor: theme.colors.background,
     },
     header: {
-        padding: 20,
+        paddingTop: 60,
+        paddingBottom: 20,
+        paddingHorizontal: 20,
         backgroundColor: 'white',
         borderBottomWidth: 1,
         borderBottomColor: '#eee',
@@ -190,6 +274,32 @@ const styles = StyleSheet.create({
         marginTop: 20,
         borderRadius: 8,
         backgroundColor: theme.colors.primary,
+    },
+    quickAmountContainer: {
+        marginBottom: 15,
+    },
+    quickAmountLabel: {
+        fontSize: 12,
+        color: '#666',
+        marginBottom: 8,
+    },
+    quickAmountButtons: {
+        flexDirection: 'row',
+        gap: 8,
+        flexWrap: 'wrap',
+    },
+    quickAmountButton: {
+        paddingHorizontal: 16,
+        paddingVertical: 8,
+        backgroundColor: theme.colors.primary + '15',
+        borderRadius: 20,
+        borderWidth: 1,
+        borderColor: theme.colors.primary + '40',
+    },
+    quickAmountText: {
+        fontSize: 13,
+        fontWeight: '600',
+        color: theme.colors.primary,
     },
 });
 
