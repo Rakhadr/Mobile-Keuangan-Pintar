@@ -4,6 +4,7 @@ import pytesseract
 from PIL import Image
 import io
 import re
+import base64
 
 app = Flask(__name__)
 CORS(app)
@@ -14,20 +15,42 @@ def health():
 
 @app.route('/ocr', methods=['POST'])
 def ocr():
-    if 'image' not in request.files:
-        return jsonify({"error": "No image provided"}), 400
-    
     try:
-        file = request.files['image']
-        image = Image.open(io.BytesIO(file.read()))
+        # Check Content-Type to determine request format
+        content_type = request.headers.get('Content-Type', '')
         
-        # OCR dengan Tesseract
+        if 'application/json' in content_type:
+            # Handle JSON with base64 image (from mobile app)
+            data = request.get_json()
+            if not data or 'image' not in data:
+                return jsonify({"error": "No image provided in JSON"}), 400
+            
+            # Decode base64 image
+            import base64
+            base64_image = data['image']
+            # Remove data URL prefix if present (e.g., "data:image/jpeg;base64,")
+            if ',' in base64_image:
+                base64_image = base64_image.split(',')[1]
+            
+            image_data = base64.b64decode(base64_image)
+            image = Image.open(io.BytesIO(image_data))
+            
+        else:
+            # Handle multipart/form-data (file upload - for backward compatibility)
+            if 'image' not in request.files:
+                return jsonify({"error": "No image file provided"}), 400
+            
+            file = request.files['image']
+            image = Image.open(io.BytesIO(file.read()))
+        
+        # OCR processing (same for both formats)
         text = pytesseract.image_to_string(image, lang='ind+eng')
         
         # Parse text untuk extract data transaksi
         result = parse_receipt(text)
         
         return jsonify(result)
+        
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 

@@ -39,3 +39,8 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Python (for backend files in Other/)
+__pycache__/
+*.py[cod]
+*.pyc
