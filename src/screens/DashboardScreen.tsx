@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { View, ScrollView, StyleSheet, Dimensions, RefreshControl, TouchableOpacity } from 'react-native';
+import { View, ScrollView, StyleSheet, Dimensions, RefreshControl, TouchableOpacity, Image } from 'react-native';
 import { Title, Card, Paragraph, FAB, Text, Surface, Avatar } from 'react-native-paper';
 import { PieChart } from 'react-native-chart-kit';
 import { StorageService } from '../services/storage';
@@ -74,7 +74,10 @@ const DashboardScreen = ({ navigation }: any) => {
                         <Text style={styles.greeting}>Halo, {user?.nama}</Text>
                         <Text style={styles.userCategory}>{user?.kategori_pengguna}</Text>
                     </View>
-                    <Avatar.Icon size={40} icon="account" style={{ backgroundColor: 'rgba(255,255,255,0.2)' }} />
+                    <Image
+                        source={require('../../assets/icon.png')}
+                        style={styles.headerIcon}
+                    />
                 </View>
 
                 <Surface style={styles.balanceCard}>
@@ -205,6 +208,12 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
         alignItems: 'center',
         marginBottom: 20,
+    },
+    headerIcon: {
+        width: 40,
+        height: 40,
+        borderRadius: 10,
+        backgroundColor: 'rgba(255,255,255,0.2)',
     },
     greeting: {
         color: 'white',

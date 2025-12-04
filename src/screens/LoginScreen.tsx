@@ -30,6 +30,7 @@ const LoginScreen = ({ navigation }: any) => {
             style={styles.container}
         >
             <View style={styles.header}>
+                <Image source={require('../../assets/icon.png')} style={styles.logo} />
                 <Title style={styles.title}>Keuangan Pintar</Title>
                 <Text style={styles.subtitle}>Kelola keuanganmu dengan mudah</Text>
             </View>
@@ -86,6 +87,12 @@ const styles = StyleSheet.create({
     header: {
         alignItems: 'center',
         marginBottom: 30,
+    },
+    logo: {
+        width: 100,
+        height: 100,
+        marginBottom: 20,
+        borderRadius: 20,
     },
     title: {
         fontSize: 28,

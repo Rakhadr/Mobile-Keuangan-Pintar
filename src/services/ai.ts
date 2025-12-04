@@ -113,6 +113,17 @@ export const AIService = {
                 if (response.ok) {
                     const data = await response.json();
                     console.log('Tesseract OCR result:', data);
+
+                    // Improve amount extraction if raw text is available
+                    if (data.text || data.raw_text) {
+                        const rawText = data.text || data.raw_text;
+                        const extractedAmount = AIService.extractTotalAmount(rawText);
+                        if (extractedAmount) {
+                            console.log('Extracted amount from text:', extractedAmount);
+                            data.amount = extractedAmount;
+                        }
+                    }
+
                     return data;
                 }
             } catch (error) {
@@ -178,5 +189,85 @@ Fokus pada TOTAL atau GRAND TOTAL. Jika tidak ada, gunakan jumlah terbesar yang 
             type: 'Pengeluaran',
             note: 'Mock data - Aktifkan OCR Backend atau OpenAI di Pengaturan'
         };
+    },
+
+    extractTotalAmount: (text: string): number | null => {
+        if (!text) return null;
+
+        const lines = text.split('\n');
+
+        // Clean text function: remove non-numeric chars except . and ,
+        const cleanNumber = (str: string) => {
+            // Remove Rp, IDR, etc.
+            let cleaned = str.replace(/[^\d.,]/g, '');
+            // Handle common formats:
+            // 50.000 -> 50000
+            // 50,000 -> 50000
+            // 50.000,00 -> 50000
+
+            // If it ends with ,00 or .00, remove it
+            if (cleaned.endsWith(',00') || cleaned.endsWith('.00')) {
+                cleaned = cleaned.substring(0, cleaned.length - 3);
+            }
+
+            // Remove all dots and commas
+            cleaned = cleaned.replace(/[.,]/g, '');
+
+            return parseInt(cleaned);
+        };
+
+        // Helper to find number in line or next line
+        const findNumber = (lineIndex: number): number | null => {
+            const line = lines[lineIndex];
+            const numberMatch = line.match(/(?:Rp\.?|IDR)?\s*[\d.,]+/i);
+
+            if (numberMatch) {
+                const amount = cleanNumber(numberMatch[0]);
+                if (amount && !isNaN(amount)) return amount;
+            }
+
+            // Check next line
+            if (lineIndex + 1 < lines.length) {
+                const nextLine = lines[lineIndex + 1];
+                const nextNumberMatch = nextLine.match(/(?:Rp\.?|IDR)?\s*[\d.,]+/i);
+                if (nextNumberMatch) {
+                    const amount = cleanNumber(nextNumberMatch[0]);
+                    if (amount && !isNaN(amount)) return amount;
+                }
+            }
+            return null;
+        };
+
+        // Strategy 1: High Priority (Exact matches for monetary totals)
+        const highPriorityRegex = /\b(grand total|total harga|total bayar|tagihan|jumlah bayar|total payment)\b/i;
+        for (let i = 0; i < lines.length; i++) {
+            if (highPriorityRegex.test(lines[i])) {
+                const amount = findNumber(i);
+                if (amount) return amount;
+            }
+        }
+
+        // Strategy 2: "Total" but NOT "Qty", "Item", etc.
+        const totalRegex = /\btotal\b/i;
+        const excludeRegex = /\b(qty|item|pcs|diskon|hemat|saving|quantity|barang)\b/i;
+
+        // Search from bottom up for "Total" as it's usually at the end
+        for (let i = lines.length - 1; i >= 0; i--) {
+            if (totalRegex.test(lines[i]) && !excludeRegex.test(lines[i])) {
+                const amount = findNumber(i);
+                if (amount) return amount;
+            }
+        }
+
+        // Strategy 3: Fallback to Subtotal
+        const subtotalRegex = /\bsubtotal\b/i;
+        for (let i = lines.length - 1; i >= 0; i--) {
+            if (subtotalRegex.test(lines[i])) {
+                const amount = findNumber(i);
+                if (amount) return amount;
+            }
+        }
+
+        return null;
     }
 };
