@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, ScrollView, Alert } from 'react-native';
 import { TextInput, Button, Title, Text, Surface } from 'react-native-paper';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Constants from 'expo-constants';
 import { theme } from '../constants/theme';
 import { AIService } from '../services/ai';
 
@@ -18,13 +19,21 @@ const SettingsScreen = ({ navigation }: any) => {
         try {
             const key = await AsyncStorage.getItem('openai_api_key');
             const url = await AsyncStorage.getItem('ocr_backend_url');
+
             if (key) {
                 setApiKey(key);
                 AIService.initialize(key);
             }
-            if (url) {
-                setOcrBackendUrl(url);
-                AIService.setOCRBackend(url);
+
+            // Use stored URL or default from app.json
+            const defaultUrl = Constants.expoConfig?.extra?.ocrBackendUrl || '';
+            const effectiveUrl = url || defaultUrl;
+
+            setOcrBackendUrl(effectiveUrl);
+
+            // Ensure service is initialized with the effective URL
+            if (effectiveUrl) {
+                AIService.setOCRBackend(effectiveUrl);
             }
         } catch (error) {
             console.error('Error loading settings:', error);
@@ -44,8 +53,21 @@ const SettingsScreen = ({ navigation }: any) => {
             }
 
             if (ocrBackendUrl.trim()) {
-                await AsyncStorage.setItem('ocr_backend_url', ocrBackendUrl);
-                AIService.setOCRBackend(ocrBackendUrl);
+                let urlToSave = ocrBackendUrl.trim();
+                // Remove trailing slash
+                if (urlToSave.endsWith('/')) {
+                    urlToSave = urlToSave.slice(0, -1);
+                }
+                // Remove /ocr suffix if user accidentally added it
+                if (urlToSave.toLowerCase().endsWith('/ocr')) {
+                    urlToSave = urlToSave.slice(0, -4);
+                }
+
+                await AsyncStorage.setItem('ocr_backend_url', urlToSave);
+                AIService.setOCRBackend(urlToSave);
+
+                // Update state to reflect sanitized URL
+                setOcrBackendUrl(urlToSave);
             } else {
                 // If OCR backend URL is cleared, remove it from storage and AIService
                 await AsyncStorage.removeItem('ocr_backend_url');
